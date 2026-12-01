@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1018">
+<title>Calibrazione · Presentazione interattiva</title>
+<style>:root {
+  color-scheme:dark;
+  --bg:#0b1018; --surface:#131d2a; --line:#293747; --ink:#eef4f8; --muted:#acbdce;
+  --sky:#87e1c8; --pedestal:#83b4ff; --thermal:#ffb37e; --flat:#c4a0ff; --shot:#78daff;
+  --plot-height:clamp(220px,32vh,288px); --plot-number:32px; --plot-label:36px; --plot-gap:12px;
+  font-family:"Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-synthesis:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);height:100svh;display:grid;grid-template-rows:58px minmax(0,1fr) 82px 3px;overflow:hidden}
+button,input{font:inherit}button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:8px;padding:9px 15px;color:var(--ink);font-size:14px;transition:background .2s,border-color .2s,opacity .2s}
+button:hover{border-color:var(--sky);background:#ffffff05}button:disabled{opacity:.3;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,main:focus-visible{outline:2px solid var(--sky);outline-offset:4px}
+a{color:var(--sky);text-underline-offset:4px}
+.topbar{padding:0 4vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #29374780;gap:20px}
+.brand{font-size:11px;letter-spacing:.13em;text-decoration:none;color:var(--ink);font-weight:650}.brand span{color:var(--muted);font-weight:400}
+.top-actions{display:flex;gap:8px}.top-actions button{padding:6px 11px;font-size:12px;border-color:transparent;color:var(--muted)}
+main{min-width:0;width:100%;max-width:1560px;margin:auto;padding:32px 5vw 24px;height:100%;display:flex;flex-direction:column;outline:none}
+.eyebrow{color:var(--sky);font-size:11px;text-transform:uppercase;letter-spacing:.16em;margin:0 0 12px;line-height:1.4}
+.slide-title{font-size:clamp(30px,3.2vw,48px);letter-spacing:-.035em;line-height:1.12;font-weight:550;margin:0 0 12px}
+.lead{font-size:clamp(17px,1.45vw,22px);line-height:1.4;color:var(--muted);margin:0 0 28px;max-width:1150px}
+.visual{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:28px}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;align-items:center;min-height:0}
+.columns>div,.big-pair>article{min-width:0}.columns.wide{grid-template-columns:1.2fr 1fr}
+.columns.triple{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start}
+.image-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+figure{margin:0;min-width:0}.image{width:100%;max-width:min(100%,43vh);margin-inline:auto}
+.image-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:26px;margin-bottom:12px;font-size:17px;line-height:1.3}
+.image-title b{font-weight:550}.image-title span{color:var(--muted);font-size:12px;text-align:right}
+.image canvas{width:100%;display:block;aspect-ratio:1;background:#060b11;border:1px solid var(--line);border-radius:8px}
+.image.compact{max-width:min(100%,29vh)}.image figcaption{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.4}
+.image-pair .image,.columns.triple .image{max-width:100%}
+.columns.triple{max-width:min(100%,132vh);width:100%;margin-inline:auto}
+.keywords{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.keyword{padding:7px 11px;border:1px solid #29374780;border-radius:6px;background:#131d2a80;color:var(--muted);font-size:14px}
+.statement{font-size:clamp(25px,2.5vw,36px);line-height:1.3;letter-spacing:-.025em;margin:0;font-weight:450}
+.statement em{font-style:normal;color:var(--sky)}.statement strong{font-weight:550}
+.footline{font-size:clamp(18px,1.65vw,24px);line-height:1.4;margin:20px 0 0}.footline small{font-size:13px;color:var(--muted)}
+.caption{color:var(--muted);font-size:13px;line-height:1.5;margin:10px 0 0}
+.mono,.equation{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}.equation{font-size:clamp(23px,2.8vw,40px);line-height:1.45}
+.equation.big{font-size:clamp(32px,4.4vw,64px);text-align:center;padding:20px 0 30px}.equation small{font-size:15px;color:var(--muted)}
+.sky{color:var(--sky)}.pedestal{color:var(--pedestal)}.thermal{color:var(--thermal)}.flat{color:var(--flat)}.shot{color:var(--shot)}
+.legend{display:flex;gap:12px 22px;flex-wrap:wrap;margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+.legend span{white-space:nowrap}.legend span:before{content:"";display:inline-block;background:var(--sky);width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:0}
+.legend .pedestal:before{background:var(--pedestal)}.legend .thermal:before{background:var(--thermal)}.legend .flat:before{background:var(--flat)}
+.equation-strip{min-height:48px;display:flex;align-items:center;gap:16px;font:clamp(20px,2.35vw,34px)/1.4 "SFMono-Regular",Consolas,monospace;margin-top:24px;flex-wrap:wrap}
+.gate{padding:16px 20px;border-left:3px solid var(--flat);background:#c4a0ff0b;border-radius:0 8px 8px 0;color:var(--flat);font-size:26px}
+.gate small{font-size:14px;color:var(--muted);display:block;margin-top:5px}
+.metric{color:var(--sky);font-size:clamp(30px,3.2vw,48px);font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}.metric-label{font-size:16px;color:var(--muted);margin-top:10px}
+.big-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}.big-pair article{border-top:1px solid var(--line);padding-top:24px}
+.fraction{display:inline-flex;flex-direction:column;vertical-align:middle;align-items:stretch;text-align:center;line-height:1.5}.fraction>span:first-child{padding:0 15px 8px;border-bottom:2px solid currentColor}.fraction>span:last-child{padding-top:8px}
+/* Every graph uses the same number row, plotting baseline and caption row. */
+.pixel-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:56px;align-items:center;width:100%;min-height:0}
+.pixel-board{padding:26px 28px 20px 54px;border:1px solid #29374790;border-radius:14px;background:linear-gradient(140deg,#131d2a90,#131d2a20);min-width:0}
+.pixel-explanation{display:flex;flex-direction:column;gap:24px;min-width:0}
+.pixel-explanation .equation-strip{margin:0;min-height:0;font-size:clamp(22px,2.25vw,32px)}
+.pixel-explanation .equation{font-size:clamp(21px,2.15vw,31px)}.pixel-explanation .keywords{margin:0}.pixel-explanation .statement{font-size:clamp(24px,2.4vw,35px)}
+.bar-head{margin-bottom:26px;text-align:center}.bar-head b{font-size:16px;font-weight:500;color:var(--muted)}
+.bar-body{display:flex;justify-content:center;align-items:end}
+.with-sigma .bar-body{display:grid;grid-template-columns:minmax(100px,.8fr) minmax(0,1.5fr);gap:32px;padding-top:28px}
+.mean-chart{display:grid;grid-template-columns:minmax(0,160px);grid-template-rows:var(--plot-number) var(--plot-height) var(--plot-label);gap:var(--plot-gap);justify-content:center;min-width:0;position:relative}
+.mean-value{grid-row:1;text-align:center;font-size:28px;line-height:var(--plot-number);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.025em}
+.pixel-scale{position:absolute;right:calc(100% + 12px);top:calc(var(--plot-number) + var(--plot-gap));height:var(--plot-height);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font:12px monospace;color:var(--muted)}
+.pixel-scale span:nth-child(2){font-size:11px}.mean-label{grid-row:3;text-align:center;color:var(--muted);font-size:12px;line-height:1.35}
+.bar{grid-row:2;width:100%;height:var(--plot-height);display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:stretch;position:relative;background:#ffffff04;border-bottom:2px solid var(--line);isolation:isolate}
+.seg{height:0;width:100%;flex-shrink:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:4px;box-shadow:inset 0 2px 0 var(--bg);font-size:20px;color:var(--bg);font-weight:650;transition:height .65s cubic-bezier(.4,0,.8,1),opacity .3s;background:var(--sky)}
+.seg.p{background:var(--pedestal)}.seg.t{background:var(--thermal)}.seg.gone{opacity:0}.seg span{white-space:nowrap;transition:opacity .3s}.seg.tiny span{opacity:0}
+.sigma-panel[hidden]{display:none!important}.sigma-panel{position:relative;min-width:0;color:var(--ink)}
+.sigma-head{position:absolute;left:0;right:0;bottom:calc(100% + 12px);display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px;line-height:16px}
+.sigma-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:end}
+.sigma-row{display:grid;grid-template-rows:var(--plot-number) var(--plot-height) var(--plot-label);gap:var(--plot-gap);margin:0;min-width:0;text-align:center}
+.sigma-row output{font:14px/var(--plot-number) monospace;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sigma-row>span{color:var(--muted);font-size:12px;line-height:1.35}
+.sigma-track{height:var(--plot-height);display:flex;align-items:flex-end;background:#ffffff04;border-bottom:2px solid var(--line)}
+.sigma-fill{width:100%;height:0;background:repeating-linear-gradient(135deg,currentColor 0 4px,transparent 4px 10px);transition:height .85s cubic-bezier(.22,1,.36,1)}
+.sigma-panel.large{--plot-height:min(27vh,245px);--plot-number:40px;max-width:920px;width:100%;margin:32px auto 0}
+.sigma-panel.large .sigma-head{font-size:13px;bottom:calc(100% + 16px)}.sigma-panel.large .sigma-columns{gap:64px}
+.sigma-panel.large .sigma-row output{font-size:25px}.sigma-panel.large .sigma-row>span{font-size:18px}.sigma-panel.large .sigma-fill{background:repeating-linear-gradient(135deg,currentColor 0 6px,transparent 6px 14px)}
+.sigma-summary{display:grid;grid-template-columns:1fr 1.1fr;gap:40px}.sigma-summary>div{border-top:1px solid var(--line);padding-top:20px}.sigma-summary>div>span{color:var(--muted);font-size:14px}.sigma-summary .equation{font-size:clamp(20px,2.2vw,31px);margin-top:12px}
+/* A compact version of the same plotting grid for dark and dark-flat frames. */
+.dark-model{--plot-height:clamp(185px,27vh,245px);display:grid;grid-template-columns:minmax(95px,.7fr) minmax(0,1.3fr);gap:32px;align-items:center}
+.dark-model .bar-head{margin-bottom:16px}.dark-model .bar-head b{font-size:13px}.dark-model .mean-value{font-size:23px}.dark-model .mean-chart{grid-template-columns:minmax(65px,110px);margin-left:26px}.dark-model .pixel-scale{font-size:11px}
+.model-explanation{display:flex;flex-direction:column;gap:18px;min-width:0}.model-explanation .legend{font-size:12px;gap:8px 14px}.dark-cal-equation{font-size:clamp(21px,1.9vw,28px);overflow-wrap:anywhere}
+.model-explanation .statement{font-size:clamp(23px,2.1vw,31px)}.model-explanation .keywords{gap:7px;margin:0}.model-explanation .keyword{font-size:12px;padding:6px 8px}.model-explanation .footline{font-size:clamp(17px,1.45vw,21px);margin:0}
+/* Flat columns share a single floor. */
+.flat-columns{display:flex;gap:18px;height:min(31vh,250px);align-items:flex-end;padding-top:20px;position:relative;margin-top:8px}
+.pixel-column{min-width:0;flex:1;text-align:center;position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.pixel-column .well{height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative;border-bottom:2px solid var(--line)}
+.pixel-column .tower{display:flex;flex-direction:column-reverse;justify-content:flex-start;height:100%;gap:0}
+.pixel-column .level{height:70%;width:100%;background:var(--sky);transition:height .65s cubic-bezier(.4,0,.8,1);flex-shrink:0;border-radius:4px;box-shadow:inset 0 2px 0 var(--bg)}
+.pixel-column .level.offset{background:var(--pedestal)}.pixel-column .level.thermal{background:var(--thermal)}
+.pixel-column .value{font:19px monospace;margin-top:12px;white-space:nowrap}.pixel-column .name{font-size:12px;color:var(--muted);margin-top:6px}
+.flat-columns.small{height:160px}.flat-veil{position:absolute;inset:0;background:#c4a0ff0c;opacity:0;transition:opacity .5s;pointer-events:none}.flat-veil.visible{opacity:1}
+.comparison-labels{display:flex;justify-content:space-between;gap:16px;font-size:16px;margin-bottom:16px}.comparison-labels b{font-weight:550}
+.mini-route{display:grid;grid-template-columns:1fr auto 1fr;gap:20px;align-items:stretch;margin:12px 0}.mini-route .arrow{align-self:center}
+.node{background:#131d2a90;border-radius:9px;padding:18px 22px;font-size:20px;border:1px solid var(--line);transition:background .5s,border-color .5s,opacity .5s,transform .5s}
+.node .tiny{font-size:13px;display:block;color:var(--muted);margin-top:6px}.arrow{color:var(--muted);font-size:28px}.node.active{border-color:var(--sky);background:#87e1c80a}.node.pending{opacity:.45;transform:translateY(5px)}
+.chiplines{display:flex;gap:12px;flex-wrap:wrap;margin:0}.chiplines>span{background:#131d2a90;border:1px solid #29374780;border-radius:7px;padding:11px 16px;font-size:19px}
+/* Cover: one central axis for the value, column, formula and caption. */
+.presentation-cover{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center;height:100%;min-height:0}
+.presentation-cover h1{font-size:clamp(44px,5.3vw,82px);letter-spacing:-.055em;line-height:1.07;font-weight:550;margin:16px 0 28px}
+.presentation-cover h1 em{font-style:normal;color:var(--sky)}.presentation-cover p{font-size:22px;color:var(--muted);line-height:1.45}
+.presentation-cover .eyebrow{font-size:11px;color:var(--sky)}.presentation-cover .keywords{margin-top:28px}
+.cover-graphic{padding:28px 32px 24px;border:1px solid #29374790;border-radius:16px;background:linear-gradient(140deg,#131d2a90,#131d2a20);text-align:center}
+.cover-graphic .legend{justify-content:center;font-size:12px;gap:8px 16px;margin-bottom:22px}.cover-graphic .bar-head{margin-bottom:18px}.cover-graphic .bar-head b{font-size:15px;color:var(--ink)}
+.cover-graphic .mean-chart{grid-template-columns:160px}.cover-graphic .equation{margin:12px 0 0;font-size:27px;line-height:1.4}
+.presentation-cover .cover-graphic .caption{max-width:360px;margin:14px auto 0;font-size:15px;line-height:1.5;text-align:center}
+.workflow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}.workflow .node{padding:22px 18px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.workflow .step-number{font:15px monospace;color:var(--sky)}.workflow b{font-size:22px;font-weight:550}.workflow small{font-size:14px;color:var(--muted);line-height:1.45}
+.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}.summary article{border-top:1px solid var(--line);padding-top:24px}.summary .sign{font-size:76px;line-height:1;font-weight:400}.summary h2{font-size:29px;font-weight:500;margin:18px 0 10px}.summary p{font-size:19px;color:var(--muted);margin:0}
+.select-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button[aria-pressed="true"]{background:var(--sky);color:var(--bg);border-color:var(--sky)}
+footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;margin:0 4vw;border-top:1px solid #29374780}
+.pager{display:flex;align-items:center;gap:10px}.pager button{border:none;padding:7px 12px;font-size:25px}.pager #counter{font:13px monospace;min-width:63px;text-align:center;color:var(--muted)}
+.action-group{display:flex;gap:10px;align-items:center}.primary{background:var(--sky);color:var(--bg);border-color:var(--sky);font-weight:600;padding:12px 22px;min-width:240px}.primary:hover{background:#b0f0df}.action-group #reset{color:var(--muted);border-color:transparent;font-size:13px}
+.keyboard{font-size:11px;color:var(--muted);justify-self:end;white-space:nowrap}.keyboard span{padding:0 5px}#progress{background:var(--surface)}#progress div{height:100%;background:var(--sky);transition:width .3s}
+#notes{position:fixed;bottom:96px;right:4vw;width:min(670px,91vw);max-height:58vh;overflow:auto;background:#172434;border:1px solid var(--line);box-shadow:0 20px 70px #000b;border-radius:12px;z-index:20;padding:24px;font-size:16px;line-height:1.6}
+#notes h2{font-size:14px;text-transform:uppercase;letter-spacing:.09em;color:var(--sky);margin:0 0 15px}#notes p{margin:0 0 15px}#notes p:last-child{margin-bottom:0}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(880px,94vw);max-height:88vh;padding:26px}dialog::backdrop{background:#000b}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px}.dialog-head h2{font-weight:500;margin:0;font-size:26px}
+#index-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}#index-list button{display:flex;gap:15px;text-align:left;padding:14px;font-size:15px}#index-list button span{color:var(--sky);font:12px monospace;min-width:22px}#index-list button[aria-current="step"]{border-color:var(--sky);background:#87e1c80a}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.is-animating .primary{opacity:.7}.stack-note{font-size:13px;color:var(--muted);margin:10px 0}
+.settle-block{animation:block-settle .76s .65s both;transform-origin:center bottom}
+@keyframes block-settle{0%{transform:translateY(0) scaleY(1)}10%{transform:translateY(2px) scaleY(.97)}33%{transform:translateY(-8px) scaleY(1.01)}54%{transform:translateY(0) scaleY(.99)}70%{transform:translateY(-3px) scaleY(1)}85%{transform:translateY(0)}93%{transform:translateY(-1px)}100%{transform:translateY(0) scaleY(1)}}
+@media(min-width:1600px){main{padding-top:44px}.visual{gap:34px}.lead{margin-bottom:36px}}
+@media(max-height:760px) and (min-width:901px){:root{--plot-height:220px}main{padding-top:22px;padding-bottom:18px}.slide-title{font-size:38px}.lead{margin-bottom:18px;font-size:19px}.visual{gap:20px}.pixel-board{padding-top:20px;padding-bottom:12px}.bar-head{margin-bottom:18px}.pixel-explanation{gap:18px}.pixel-explanation .statement{font-size:30px}.image{max-width:min(100%,37vh)}.image.compact{max-width:min(100%,26vh)}.image-title{font-size:15px}.flat-columns{height:185px}.workflow .node{min-height:160px}.presentation-cover h1{font-size:64px}.cover-graphic{padding:22px 26px 18px}.cover-graphic .legend{margin-bottom:16px}.cover-graphic .equation{margin-top:8px}.presentation-cover .cover-graphic .caption{font-size:14px;margin-top:10px}.sigma-panel.large{--plot-height:175px;margin-top:28px}.sigma-summary>div{padding-top:14px}.sigma-summary .equation{font-size:24px}.equation.big{padding:8px 0 16px}.dark-model{--plot-height:200px}}
+@media(max-width:1150px){.columns{gap:32px}.pixel-layout{gap:32px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.pixel-board{padding-left:44px;padding-right:20px}.with-sigma .bar-body{grid-template-columns:minmax(90px,.7fr) minmax(0,1.3fr);gap:24px}.mean-chart{grid-template-columns:minmax(60px,120px)}.mean-value{font-size:24px}.sigma-columns{gap:12px}.sigma-row output{font-size:11px}.sigma-row>span{font-size:11px}.pixel-explanation{gap:18px}.pixel-explanation .statement{font-size:27px}.pixel-explanation .equation{font-size:25px}.dark-model{gap:22px}.dark-cal-equation{font-size:22px}.workflow{gap:12px}.workflow b{font-size:18px}.workflow .node{padding:18px 13px}.presentation-cover{gap:40px}.cover-graphic{padding-inline:22px}.cover-graphic .legend{font-size:11px;gap:8px 12px}.keyboard{display:none}footer{grid-template-columns:1fr auto 1fr}.image-title{font-size:15px}.sigma-panel.large .sigma-row output{font-size:22px}.sigma-panel.large .sigma-row>span{font-size:16px}.sigma-summary .equation{font-size:23px}}
+@media(max-width:900px){body{height:auto;min-height:100svh;grid-template-rows:58px minmax(0,1fr) auto 3px;overflow:auto}main{min-height:calc(100svh - 142px);padding:28px 5vw;height:auto}.visual{min-height:400px;gap:28px}.columns,.columns.wide,.presentation-cover,.pixel-layout{grid-template-columns:1fr;gap:32px}.presentation-cover h1{font-size:64px}.presentation-cover p{font-size:20px}.cover-graphic{max-width:650px;width:100%;margin:auto}.image{max-width:min(100%,360px)}.image.compact{max-width:min(100%,280px)}.columns.triple{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.lead{font-size:18px}.slide-title{font-size:36px}.workflow{grid-template-columns:repeat(3,minmax(0,1fr))}.workflow .node{min-height:145px}.flat-columns{height:210px}.top-actions #fullscreen{display:none}.with-sigma .bar-body{max-width:650px;margin:auto}.sigma-row output{font-size:15px}.sigma-row>span{font-size:13px}.sigma-summary{grid-template-columns:1fr}.sigma-panel.large{--plot-height:240px;margin-top:36px}.sigma-panel.large .sigma-columns{gap:32px}.dark-model{grid-template-columns:minmax(120px,.65fr) minmax(0,1.35fr);--plot-height:220px}.pixel-explanation{gap:20px}footer{padding:16px 0;display:flex;flex-wrap:wrap;justify-content:space-between}}
+@media(max-width:560px){:root{--plot-height:210px;--plot-number:28px;--plot-label:34px;--plot-gap:10px}.brand span{display:none}.topbar{padding:0 18px}.top-actions{gap:5px}.top-actions button{font-size:11px;padding:6px 8px;min-height:32px}main{padding:25px 22px}.slide-title{font-size:32px}.lead{font-size:17px;margin-bottom:24px}.visual{gap:26px;min-height:330px}.presentation-cover h1{font-size:51px}.cover-graphic{padding:22px 16px}.cover-graphic .legend{font-size:11px}.cover-graphic .mean-chart{grid-template-columns:130px}.cover-graphic .bar-head b{font-size:14px}.presentation-cover .cover-graphic .caption{font-size:14px}.columns.triple{grid-template-columns:1fr}.columns.triple .image{max-width:300px}.image-title{font-size:14px}.image-pair{gap:14px}.image-pair .image-title{flex-wrap:wrap;gap:4px}.image-pair .image-title span{text-align:left}.seg{font-size:16px}.bar-head{margin-bottom:20px}.bar-head b{font-size:14px}.mean-value{font-size:21px}.pixel-board{padding:22px 14px 16px 38px;border-radius:12px}.with-sigma .bar-body{grid-template-columns:minmax(64px,.7fr) minmax(0,1.3fr);gap:16px;padding-top:38px}.mean-chart{grid-template-columns:minmax(0,85px)}.pixel-scale{font-size:10px;right:calc(100% + 8px)}.pixel-scale span:nth-child(2){font-size:9px}.mean-label{font-size:10px}.sigma-columns{gap:9px}.sigma-row output{font-size:9px}.sigma-row>span{font-size:10px}.sigma-head{font-size:10px;flex-wrap:wrap;gap:2px;bottom:calc(100% + 8px)}.legend{font-size:12px;gap:10px 14px}.equation-strip{font-size:21px;gap:10px}.gate{font-size:22px;padding:13px 16px}.statement{font-size:26px}.pixel-explanation .statement{font-size:26px}.equation.big{font-size:25px;padding:12px 0}.fraction>span:first-child{padding:0 7px 6px}.summary{gap:20px}.summary h2{font-size:21px}.summary p{font-size:15px}.summary .sign{font-size:60px}.chiplines{gap:8px}.chiplines>span{padding:9px 12px;font-size:16px}.flat-columns{gap:10px;height:190px}.pixel-column .value{font-size:13px}.pixel-column .name{font-size:10px}.node{font-size:17px;padding:13px}.mini-route{gap:10px}.workflow{grid-template-columns:1fr 1fr}.workflow .node{min-height:140px}.workflow b{font-size:17px}.workflow small{font-size:12px}.big-pair{gap:20px}.metric-label{font-size:13px}.primary{min-width:0;font-size:13px;padding:11px 15px}.action-group{gap:2px}footer{margin:0 15px;gap:10px}.pager{gap:0}.pager button{padding:7px}.pager #counter{min-width:53px;font-size:12px}.action-group #reset{font-size:11px;padding:7px}#index-list{grid-template-columns:1fr}.caption{font-size:12px}.sigma-panel.large{--plot-height:210px}.sigma-panel.large .sigma-columns{gap:22px}.sigma-panel.large .sigma-row output{font-size:16px}.sigma-panel.large .sigma-row>span{font-size:13px}.sigma-summary .equation{font-size:19px}.dark-model{grid-template-columns:minmax(95px,.75fr) minmax(0,1.25fr);gap:18px}.dark-model .bar-head b{font-size:11px}.dark-model .mean-value{font-size:19px}.dark-model .mean-chart{grid-template-columns:minmax(50px,90px);margin-left:22px}.dark-model .keyword{font-size:11px}.dark-cal-equation{font-size:20px}.model-explanation .footline{font-size:16px}}
+@media(max-width:360px){.equation.big{font-size:20px}.equation{font-size:21px}.image-title{flex-wrap:wrap}.with-sigma .mean-value{font-size:18px}.sigma-row output{font-size:8px}.dark-model{gap:14px}.model-explanation .legend{font-size:11px}.primary{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* Captions and controls keep their alignment as content changes. */
+.image-title{display:grid;grid-template-columns:1fr;gap:4px;min-height:48px;align-content:start}
+.image-title span{text-align:left;line-height:1.35}
+.action-group{position:relative;justify-content:center}
+.action-group #reset{position:absolute;right:calc(100% + 10px)}
+@media(max-height:760px) and (min-width:901px){:root{--plot-height:204px}.visual{gap:18px}.sigma-panel.large{--plot-height:155px}.equation.big{padding-bottom:12px}.big-pair article{padding-top:18px}}
+@media(min-width:901px) and (max-width:1150px){:root{--plot-height:220px}.sigma-panel.large{--plot-height:190px}.sigma-summary>div{padding-top:16px}}
+@media(max-width:900px){.action-group #reset{position:static}.action-group{gap:8px}}
+@media(max-width:560px){.image-title{min-height:44px}.image-pair .image-title{display:grid}.image-pair .image-title b{font-size:13px}.image-pair .image-title span{font-size:11px}.action-group{gap:2px}}
+/* Match the image and the physical model to the same top and floor. */
+.dark-frame-layout{--dark-height:clamp(210px,35vh,315px);align-items:start}
+.dark-frame-layout .image{max-width:min(100%,var(--dark-height))}
+.dark-frame-layout .image-title{min-height:60px;margin-bottom:12px}
+.dark-frame-layout .dark-model{--plot-height:var(--dark-height)}
+.dark-frame-layout .bar-head{min-height:16px;line-height:16px;margin-bottom:12px}
+@media(max-height:760px) and (min-width:901px){.sigma-panel.large{--plot-height:145px}}
+@media(min-width:901px) and (max-width:1150px) and (min-height:761px){.sigma-panel.large{--plot-height:155px}}
+.columns.wide:has(.flat-columns)>div:last-child{display:flex;flex-direction:column;gap:24px}
+.columns.wide:has(.flat-columns) .image.compact{margin-inline:0;max-width:min(100%,32vh)}
+.columns.wide:has(.flat-columns) .footline,.columns.wide:has(.flat-columns) .keywords{margin:0}
+.columns.wide:has(.flat-columns) .equation-strip{font-size:clamp(20px,2vw,29px)}
+.visual:has(.columns.triple)>.equation-strip,.visual:has(.columns.triple)>.caption{max-width:min(100%,132vh);width:100%;margin-inline:auto}
+@media(max-width:900px){.columns.wide:has(.flat-columns) .image.compact{max-width:min(100%,280px)}}
+.columns.wide:has(.flat-columns){--flat-height:clamp(160px,25vh,230px);align-items:start}
+.columns.wide:has(.flat-columns) .comparison-labels{min-height:48px;margin-bottom:12px;align-items:start}
+.columns.wide:has(.flat-columns) .flat-columns{height:calc(var(--flat-height) + 54px);padding-top:0;margin-top:0}
+.columns.wide:has(.flat-columns) .well{height:var(--flat-height);flex-shrink:0}
+.columns.wide:has(.flat-columns) .image.compact{max-width:min(100%,var(--flat-height))}
+/* Fluctuation ranges are ceilings inside the pixel, on its ADU axis. */
+.pixel-board .mean-chart{grid-template-columns:180px;margin-right:110px}
+.noise-ceilings[hidden]{display:none!important}
+.noise-ceilings{position:absolute;inset:0;z-index:5;pointer-events:none}
+.noise-ceiling{position:absolute;left:0;right:0;transform:translateY(50%);transition:bottom .65s cubic-bezier(.4,0,.8,1),height .85s cubic-bezier(.22,1,.36,1)}
+.noise-band{position:absolute;top:0;bottom:0;background-color:var(--bg);background-image:repeating-linear-gradient(135deg,currentColor 0 2px,transparent 2px 6px);border-top:1px solid currentColor;border-bottom:1px solid currentColor;box-shadow:0 0 0 1px var(--bg);transition:left .65s,width .65s}
+.noise-label{position:absolute;left:calc(100% + 22px);top:50%;transform:translateY(calc(-50% + var(--label-shift,0px)));display:flex;flex-direction:column;gap:2px;white-space:nowrap;transition:transform .65s}
+.noise-label:before{content:"";position:absolute;right:calc(100% + 6px);top:50%;width:16px;height:1px;background:currentColor;opacity:.8}
+.noise-label>span{font-size:11px;line-height:1.3}.noise-label output{font:14px/1.3 monospace;font-variant-numeric:tabular-nums}
+.seg.s span{display:flex;flex-direction:column;align-items:center;line-height:1.1}.seg.s small{font:10px/1.2 inherit;letter-spacing:.04em;margin-top:5px;font-size:10px;font-weight:500}
+.range-key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}.range-key span:before{content:"";display:inline-block;vertical-align:-1px;width:14px;height:12px;margin-right:8px;background:repeating-linear-gradient(135deg,currentColor 0 2px,transparent 2px 5px)}
+.noise-total{padding-top:18px;border-top:1px solid var(--line)}.noise-total .caption{margin:0 0 10px}.pixel-explanation .noise-total .equation{font-size:clamp(18px,1.9vw,27px);margin-bottom:12px}
+.median-guide{position:absolute;left:0;right:0;top:0;height:calc(var(--flat-height) - 2px);pointer-events:none;z-index:6}
+.median-line{position:absolute;left:0;right:0;border-top:2px dashed #eef4f8;filter:drop-shadow(0 1px 1px #000);transition:bottom .65s cubic-bezier(.4,0,.8,1)}
+.median-line span{position:absolute;right:0;bottom:8px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:5px 9px;font:13px/1.2 monospace;color:var(--ink);white-space:nowrap}
+@media(min-width:901px) and (max-width:1150px){.pixel-board .mean-chart{grid-template-columns:140px;margin-right:106px}.noise-label{left:calc(100% + 15px)}.noise-label output{font-size:12px}.noise-label:before{width:10px}}
+@media(max-width:560px){.pixel-board .mean-chart{grid-template-columns:100px;margin-right:95px}.noise-label{left:calc(100% + 12px)}.noise-label>span{font-size:9px}.noise-label output{font-size:11px}.noise-label:before{width:8px;right:calc(100% + 3px)}.with-ranges .mean-label{font-size:9px}.median-line span{font-size:11px;padding:4px 6px}.pixel-explanation .noise-total .equation{font-size:19px}}
+@media(max-width:360px){.pixel-board .mean-chart{grid-template-columns:85px;margin-right:90px}.noise-label output{font-size:10px}.mean-value{font-size:19px}.range-key{gap:12px}}
+.columns.wide:has(.flat-columns) .pixel-column{display:grid;grid-template-rows:var(--flat-height) 24px 18px;gap:6px}
+.columns.wide:has(.flat-columns) .pixel-column .value{margin:0;line-height:24px}
+.columns.wide:has(.flat-columns) .pixel-column .name{margin:0;line-height:18px}
+/* Two residual-noise groups: the sensor band retains both read and thermal noise. */
+.noise-ceiling[hidden]{display:none!important}
+.sensor{color:var(--thermal)}
+.noise-ceiling.sensor .noise-band,.range-key .sensor:before{background-image:repeating-linear-gradient(135deg,var(--pedestal) 0 2px,transparent 2px 5px,var(--thermal) 5px 7px,transparent 7px 10px)}
+.formula-note{margin:0;padding:15px 18px;border-left:3px solid var(--sky);background:#87e1c808;color:var(--muted);font-size:16px;line-height:1.5}
+.formula-note strong{font-weight:500;color:var(--ink)}
+.visual:has(.formula-note){gap:20px}
+.visual:has(.formula-note) .equation.big{padding:4px 0 12px}
+.visual:has(.formula-note) .metric{font-size:clamp(25px,2.6vw,38px)}
+@media(max-height:760px) and (min-width:901px){.visual:has(.formula-note){gap:12px}.formula-note{font-size:14px;padding:10px 14px}.visual:has(.formula-note) .equation.big{font-size:50px;padding:0}.visual:has(.formula-note) .big-pair article{padding-top:14px}}
+@media(max-width:560px){.formula-note{font-size:14px;padding:12px 14px}.visual:has(.formula-note){gap:24px}}
+
+.metric.thermal{color:var(--thermal)}.metric.flat{color:var(--flat)}.metric.pedestal{color:var(--pedestal)}
+@media(min-width:901px) and (max-width:1150px){.visual:has(.formula-note){gap:12px}.formula-note{padding:10px 14px;font-size:14px}.visual:has(.formula-note) .equation.big{padding:0}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#1">TORINO <span>/ CALIBRAZIONE</span></a><div class="top-actions"><button id="index-open" aria-haspopup="dialog">Indice</button><button id="notes-toggle" aria-expanded="false">Note relatore</button><button id="fullscreen">Schermo intero</button></div></header>
+<main id="slide" tabindex="-1" aria-label="Slide corrente"></main>
+<aside id="notes" hidden aria-label="Note del relatore"><h2>Note del relatore</h2><div id="notes-copy"></div></aside>
+<dialog id="index-dialog"><div class="dialog-head"><h2>Il percorso</h2><button id="index-close">Chiudi</button></div><div id="index-list"></div></dialog>
+<footer><div class="pager"><button id="previous" aria-label="Slide precedente">←</button><span id="counter" aria-live="polite"></span><button id="next" aria-label="Slide successiva">→</button></div><div class="action-group"><button id="reset">Ripeti</button><button id="action" class="primary"></button></div><span class="keyboard">← → slide <span>·</span> Spazio: anima <span>·</span> N: note <span>·</span> F: schermo intero</span></footer>
+<div id="progress" aria-hidden="true"><div></div></div>
+<div class="sr-only" id="status" aria-live="polite" aria-atomic="true"></div>
+<script>(() => {
+'use strict';
+const $=id=>document.getElementById(id), fmt=(v,d=0)=>Number(v).toLocaleString('it-IT',{useGrouping:'always',minimumFractionDigits:d,maximumFractionDigits:d});
+const W=256, size=W*W, states=[], motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+let reduce=motionPreference.matches;
+motionPreference.addEventListener('change',event=>{reduce=event.matches;});
+const example={sky:25000,pedestal:3000,thermal:4500,response:.65,gain:.04,readSigma:300};
+let current=0, busy=false, animation=0, unlock=0, notesOpen=false;
+const rng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return(seed+.5)/4294967296;};
+const gaussian=r=>Math.sqrt(-2*Math.log(r()))*Math.cos(2*Math.PI*r());
+const random=rng(270419), stars=Array.from({length:85},()=>({x:random(),y:random(),a:180+random()*2200,s:.0025+random()*.003}));
+const sky=new Float64Array(size), response=new Float64Array(size), pedestal=new Float64Array(size), thermal=new Float64Array(size), noise=new Float64Array(size), raw=new Float64Array(size);
+for(let y=0;y<W;y++)for(let x=0;x<W;x++){
+ const i=y*W+x,u=x/(W-1),v=y/(W-1),dx=u-.5,dy=v-.5,t=dx*.85+dy*.53,z=-dx*.53+dy*.85;
+ let s=195+430*Math.exp(-t*t/.070-z*z/.008)*(1+.14*Math.sin(u*36+v*19))+115*Math.exp(-((u-.6)**2)/.045-((v-.32)**2)/.025);
+ s*=1-.28*Math.exp(-((u-.48)**2)/.006-((v-.50)**2)/.045);
+ for(const star of stars){const rr=(u-star.x)**2+(v-star.y)**2;if(rr<star.s*star.s*25)s+=star.a*Math.exp(-rr/(2*star.s*star.s));}
+ sky[i]=s;
+ response[i]=(1-.88*(dx*dx+dy*dy))*(1-.40*Math.exp(-((u-.25)**2+(v-.66)**2)/.0032))*(1-.32*Math.exp(-((u-.72)**2+(v-.34)**2)/.0016))*(1+.006*Math.sin(x*1.7));
+ pedestal[i]=65+4*Math.sin(y*.39)+2*Math.sin(x*.05);
+ thermal[i]=18+210*Math.exp(-((u-1.06)**2)/.04-((v-.6)**2)/.11);
+ if(random()<.0012)thermal[i]+=450+random()*650;
+ noise[i]=gaussian(random);
+}
+const sorted=Array.from(response).sort((a,b)=>a-b),median=(sorted[size/2-1]+sorted[size/2])/2;
+for(let i=0;i<size;i++){response[i]/=median;noise[i]*=Math.sqrt(sky[i]*response[i]+thermal[i]+144);raw[i]=sky[i]*response[i]+pedestal[i]+thermal[i]+noise[i];}
+const md=Float64Array.from(thermal,(v,i)=>v+pedestal[i]),mdf=Float64Array.from(thermal,(v,i)=>v*2/180+pedestal[i]),flatRaw=Float64Array.from(response,(v,i)=>10000*v+mdf[i]);
+const afterDark=Float64Array.from(raw,(v,i)=>v-md[i]),calibrated=Float64Array.from(afterDark,(v,i)=>v/response[i]);
+function paint(id,values,{lo=90,hi=1100,stretch=true,tint=true}={}){
+ const canvas=$(id);if(!canvas)return;
+ const ctx=canvas.getContext('2d'),im=ctx.createImageData(canvas.width,canvas.height),src=Math.round(Math.sqrt(values.length));
+ for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
+  const sx=Math.min(src-1,Math.floor(x/canvas.width*src)),sy=Math.min(src-1,Math.floor(y/canvas.height*src));
+  let q=Math.max(0,Math.min(1,(values[sy*src+sx]-lo)/(hi-lo)));if(stretch)q=Math.asinh(q*4)/Math.asinh(4);
+  const i=(y*canvas.width+x)*4;
+  im.data[i]=tint?6+q*217:q*255;im.data[i+1]=tint?12+q*226:q*255;im.data[i+2]=tint?20+q*230:q*255;im.data[i+3]=255;
+ }ctx.putImageData(im,0,0);
+}
+function tween(fn,animated=true){
+ cancelAnimationFrame(animation);
+ if(reduce||!animated){fn(1);return;}
+ const start=performance.now();
+ function tick(now){const t=Math.min(1,(now-start)/850),ease=1-(1-t)**3;fn(ease);if(t<1)animation=requestAnimationFrame(tick);}
+ animation=requestAnimationFrame(tick);
+}
+function morphImage(id,from,to,options,animate){const values=new Float64Array(to.length);tween(t=>{for(let i=0;i<to.length;i++)values[i]=from[i]+t*(to[i]-from[i]);paint(id,values,options);},animate);}
+const image=(id,title,detail='',compact=false)=>`<figure class="image${compact?' compact':''}"><div class="image-title"><b id="${id}-title">${title}</b><span id="${id}-detail">${detail}</span></div><canvas id="${id}" width="256" height="256" role="img" aria-label="${title}: immagine sintetica"></canvas></figure>`;
+const legend=(includeSky=true)=>`<div class="legend"><span class="pedestal">Pedestal P</span><span class="thermal">Termico medio T</span>${includeSky?'<span class="sky">Luce del cielo</span>':''}</div>`;
+const sigmaSources=[['reading','pedestal','Lettura del light','R'],['thermal','thermal','Termico','T'],['shot','shot','Fotoni (light)','S'],['sensor','sensor','Sensore (R + T)','sens']];
+function noiseCeilings(id){
+ return `<div class="noise-ceilings" id="${id}" hidden>${sigmaSources.map(([key,color,label,symbol])=>`<div class="noise-ceiling ${color}" data-source="${key}"><div class="noise-band"></div><div class="noise-label"><span>${label}</span><output>±σ<sub>${symbol}</sub></output></div></div>`).join('')}</div>`;
+}
+function setCeilings(id,signal,p,t,max,divisor=1,grouped=false){
+ const root=$(id),total=signal+p+t,sigmas={reading:example.readSigma/divisor,thermal:Math.sqrt(example.thermal/example.gain)/divisor,shot:Math.sqrt(example.sky*example.response/example.gain)/divisor};
+ sigmas.sensor=Math.hypot(sigmas.reading,sigmas.thermal);
+ const atSignal=grouped?['sensor','shot']:[...(!p?['reading']:[]),...(!t?['thermal']:[]),'shot'];
+ for(const [key,,label,symbol] of sigmaSources){
+  const band=root.querySelector(`[data-source="${key}"]`),sigma=sigmas[key];
+  band.hidden=grouped?!['sensor','shot'].includes(key):key==='sensor';
+  const level=key==='reading'&&p?p:key==='thermal'&&t?p+t:total;
+  const index=atSignal.indexOf(key),joined=index>=0,n=joined?atSignal.length:1;
+  band.style.bottom=(level/max*100)+'%';band.style.height=(2*sigma/max*100)+'%';
+  band.querySelector('.noise-band').style.width=(100/n)+'%';
+  band.querySelector('.noise-band').style.left=(joined?index*100/n:0)+'%';
+  band.style.setProperty('--label-shift',`${joined?(index-(n-1)/2)*42:key==='reading'?8:-8}px`);
+  band.querySelector('output').innerHTML=`± ${fmt(sigma,1)} ADU`;
+  band.dataset.sigma=sigma;band.dataset.level=level;band.dataset.min=level-sigma;band.dataset.max=level+sigma;
+ }
+ root.dataset.grouped=String(grouped);
+ root.setAttribute('aria-label',grouped?`Due fasce di più o meno un sigma: sensore ${fmt(sigmas.sensor,2)} ADU, che include lettura e termico; fotoni ${fmt(sigmas.shot,2)} ADU. Il rumore di lettura è ancora incluso.`:`Fasce di più o meno un sigma sulla stessa scala ADU: lettura ${fmt(sigmas.reading,2)}, termico ${fmt(sigmas.thermal,2)}, fotoni ${fmt(sigmas.shot,2)}. Le fasce mostrano separatamente i contributi alla fluttuazione; non sono conteggi da sommare.`);
+ return Math.hypot(sigmas.sensor,sigmas.shot);
+}
+function bar(id,max=30000,title='Un pixel del light'){
+ return `<div class="bar-demo" id="${id}" role="group" aria-label="Valore medio e fluttuazioni della misura"><div class="bar-head"><b>${title}</b></div><div class="bar-body"><div class="mean-chart"><output class="mean-value" id="${id}-value"></output><div class="pixel-scale"><span>${fmt(max)}</span><span>ADU</span><span>0</span></div><div class="bar"><div class="seg p" style="height:0"><span>P</span></div><div class="seg t" style="height:0"><span>T</span></div><div class="seg s" style="height:0"><span></span></div>${noiseCeilings(id+'-sigma')}</div><div class="mean-label">Valore medio</div></div></div></div>`;
+}
+function bounce(element,enabled){
+ element.classList.remove('settle-block');
+ if(enabled&&!reduce){void element.offsetWidth;element.classList.add('settle-block');}
+}
+function setBar(id,signal,pedestalMean,thermalMean,noisy=false,max=30000,grouped=false){
+ const root=$(id);if(!root)return;
+ const hadSigma=root.classList.contains('with-ranges'),wasDrawn=root.dataset.signal!==undefined;
+ const oldP=Number(root.dataset.p??pedestalMean),oldT=Number(root.dataset.t??thermalMean);
+ for(const [name,value] of [['p',pedestalMean],['t',thermalMean],['s',signal]]){
+  const seg=root.querySelector('.seg.'+name);seg.style.height=(value/max*100)+'%';seg.classList.toggle('gone',value===0);seg.classList.toggle('tiny',value/max<.055);if(name==='s')seg.querySelector('span').innerHTML=fmt(signal)+'<small>ADU</small>';
+  bounce(seg,(name==='t'&&oldP>pedestalMean&&value>0)||(name==='s'&&oldP+oldT>pedestalMean+thermalMean&&value>0));
+ }
+ root.dataset.p=pedestalMean;root.dataset.t=thermalMean;root.dataset.signal=signal;root.dataset.scaleMax=max;
+ root.classList.toggle('with-ranges',!!noisy);$(id+'-sigma').hidden=!noisy;
+ if(noisy){
+  setCeilings(id+'-sigma',signal,pedestalMean,thermalMean,max,noisy===2?.65:1,grouped);
+  root.querySelectorAll('.noise-ceiling').forEach(cap=>bounce(cap.querySelector('.noise-band'),oldP+oldT>pedestalMean+thermalMean));
+ }
+ if(wasDrawn&&!hadSigma&&noisy&&!reduce)$(id+'-sigma').animate([{opacity:0},{opacity:1}],{duration:550,easing:'ease-out'});
+ root.querySelector('.mean-label').textContent=noisy?'Fasce tratteggiate: ±1σ':'Valore medio';
+ $(id+'-value').textContent=fmt(signal+pedestalMean+thermalMean)+' ADU';
+ root.setAttribute('aria-label',`Dal basso: pedestal ${pedestalMean} ADU; termico medio ${thermalMean} ADU; luce ${signal} ADU. ${noisy?(grouped?'Due fasce: sensore (lettura più termico) e fotoni.':'Le tre fluttuazioni formano fasce tratteggiate sui limiti dei contributi.'):''}`);
+}
+const columns=id=>`<div class="flat-columns" id="${id}" role="img" aria-label="Risposta di cinque pixel">${Array.from({length:5},(_,i)=>`<div class="pixel-column"><div class="well"><div class="tower"><div class="level offset"></div><div class="level thermal"></div><div class="level signal"></div></div></div><div class="value"></div><div class="name">Pixel ${i+1}</div></div>`).join('')}<div class="flat-veil"></div><div class="median-guide"><div class="median-line"><span></span></div></div></div>`;
+function setColumns(id,values,{max=1,p=0,t=0,labels=values.map(v=>fmt(v,2)),gate=false,medianText=null}={}){
+ const root=$(id),oldP=Number(root.dataset.p??p),oldT=Number(root.dataset.t??t);
+ root.querySelectorAll('.pixel-column').forEach((col,i)=>{col.querySelector('.signal').style.height=values[i]/max*100+'%';col.querySelector('.offset').style.height=p/max*100+'%';col.querySelector('.thermal').style.height=t/max*100+'%';col.querySelector('.value').textContent=labels[i];bounce(col.querySelector('.signal'),oldP+oldT>p+t&&values[i]>0);bounce(col.querySelector('.thermal'),oldP>p&&t>0);});root.dataset.p=p;root.dataset.t=t;root.querySelector('.flat-veil').classList.toggle('visible',gate);const ordered=values.map(v=>v+p+t).sort((a,b)=>a-b),medianValue=ordered[Math.floor(ordered.length/2)];
+ const medianLine=root.querySelector('.median-line');medianLine.style.bottom=(medianValue/max*100)+'%';medianLine.querySelector('span').textContent=medianText??`Mediana · ${fmt(medianValue,max>10?0:2)}${max>10?' ADU':''}`;root.dataset.median=medianValue;root.dataset.scaleMax=max;
+ root.setAttribute('aria-label','Dal basso: pedestal, termico e luce. Cinque pixel: '+labels.join(', ')+'. '+medianLine.textContent);
+}
+const note=text=>`<p>${text}</p>`;
+const srcCalibration='<a href="https://siril.readthedocs.io/en/stable/preprocessing/calibration.html" target="_blank" rel="noreferrer">Siril · Calibration</a>';
+const srcFlat='<a href="https://www.astropy.org/ccd-reduction-and-photometry-guide/v/2.0.1/notebooks/05-03-Calibrating-the-flats.html" target="_blank" rel="noreferrer">Astropy · Calibrazione dei flat</a>';
+const srcScience='<a href="https://www.astropy.org/ccd-reduction-and-photometry-guide/v/2.0.1/notebooks/06-03-science-images-calibration-examples.html" target="_blank" rel="noreferrer">Astropy · Calibrazione dei light</a>';
+const srcDirectDark='<a href="https://www.astropy.org/ccd-reduction-and-photometry-guide/v/2.0.1/notebooks/03-04-Handling-overscan-and-bias-for-dark-frames.html" target="_blank" rel="noreferrer">Astropy · Dark alla stessa posa: conserva il pedestal</a>';
+const srcMaster='<a href="https://www.astropy.org/ccd-reduction-and-photometry-guide/v/2.0.1/notebooks/02-04-Combine-bias-images-to-make-master.html" target="_blank" rel="noreferrer">Astropy · Master bias</a>';
+const nPix=80*80, pedestalPattern=Float64Array.from({length:nPix},(_,i)=>2500+100*Math.sin(Math.floor(i/80)*.35)+37.5*Math.cos(i%80*.22)),rMaster=rng(97211),biasFrames=Array.from({length:128},()=>Float64Array.from(pedestalPattern,v=>v+gaussian(rMaster)*example.readSigma));
+const decks=[
+{
+ title:'Dal light al cielo',chapter:'Introduzione',max:0,actions:['Cominciamo →'],cover:true,
+ html:()=>`<div class="presentation-cover"><div><p class="eyebrow">Astrofotografia / calibrazione</p><h1>Dal light<br>alla <em>luce del cielo.</em></h1><p>Misurare lo strumento.<br>Correggere la sua impronta.</p><div class="keywords"><span class="keyword">Light</span><span class="keyword">Bias</span><span class="keyword">Dark</span><span class="keyword">Flat</span></div></div><div class="cover-graphic">${legend()}${bar('cover-bar',30000,'Il sensore registra tutto insieme')}<div class="equation"><span class="sky">f · S</span> + <span class="pedestal">P</span> + <span class="thermal">T</span></div><p class="caption">La risposta moltiplica S. Pedestal e termico si aggiungono.</p></div></div>`,
+ update:()=>setBar('cover-bar',16250,3000,4500,false),
+ notes:note('Comandi: frecce per le slide; Spazio o pulsante verde per l’animazione; Ripeti per tornare all’inizio; N per le note; F per lo schermo intero.')+note('I nomi bias, dark, flat e light indicano immagini di misura, non le cause fisiche. P è il pedestal: offset e struttura ripetibile della lettura. T è il contributo medio della corrente di buio, nel modello termico semplificato. S è la luce di soggetto e fondo cielo; f è la risposta normalizzata. Il master bias stima P e il master dark grezzo stima P + T. Le tre fluttuazioni casuali si mostrano come sigma tratteggiate: lettura blu, termico arancio, fotoni azzurro.')+note('Non tutti i difetti del sensore sono pedestal: gli hot pixel possono avere corrente di buio elevata, mentre la sensibilità ridotta di un cold pixel riguarda la risposta o richiede una maschera. In un dark reale possono esserci anche contributi non termici, come amp glow. Qui T modella soltanto il contributo termico; i master sono ideali e l’incertezza dei loro valori medi è trascurata.'),
+},
+{
+ title:'Che cosa contiene un light?',chapter:'01 / Il modello della misura',lead:'Costruiamolo, un contributo alla volta.',max:4,actions:['Aggiungi termico medio','Aggiungi luce del cielo','Applica risposta × 0,65','Mostra le tre fluttuazioni'],
+ html:()=>`<div class="pixel-layout"><div class="pixel-board">${bar('light-build',37500)}</div><div class="pixel-explanation">${legend()}<div class="equation-strip" id="build-eq"></div><div class="gate">× <span id="build-response">1,00</span><small>Risposta di ottica e pixel</small></div><p class="statement" id="build-message"></p></div></div>`,
+ update:s=>{const attenuated=s>=3,signal=s>=2?(attenuated?16250:25000):0;setBar('light-build',signal,3000,s>=1?4500:0,s>=4,37500);$('build-response').textContent=attenuated?'0,65':'1,00';$('build-eq').innerHTML=`L = <span class="pedestal">P</span>${s>=1?' + <span class="thermal">T</span>':''}${s>=2?` + <span class="sky">${attenuated?'f · S':'S'}</span>`:''}${s>=4?' + ε':''}`;$('build-message').innerHTML=['Pedestal:<br><span class="pedestal">l’impronta di lettura.</span>','Al buio si accumula<br><span class="thermal">il contributo termico.</span>','Si aggiunge il cielo:<br><em>25.000 ADU.</em>','Il pixel registra<br><span class="flat">il 65% della luce.</span>','Tre sorgenti di rumore.<br><em>Tre fasce, nella stessa colonna.</em>'][s];},
+ notes:note('La misura si costruisce da P = 3.000 ADU. Aggiungiamo T = 4.500 ADU, poi 25.000 ADU di luce: il totale ideale è 32.500. La risposta f = 0,65 attenua solo la luce, portando il valore medio del light a 23.750. Pedestal e termico sono quantità fisiche già presenti nella misura: le immagini di bias e dark le catturano, non le causano.')+note('Le fasce tratteggiate coprono ±1σ attorno al limite superiore di ciascun contributo, sulla stessa scala ADU dei blocchi pieni. Sono sovrapposte ai livelli medi: il loro spessore non aggiunge conteggi. Ogni fluttuazione può essere sopra o sotto la propria media. Blu: sigma di lettura misurabile nei singoli bias; arancio: shot noise della corrente di buio; azzurro: shot noise della luce. Nell’esempio g = 0,04 e−/ADU, sigma_R = 300 ADU, sigma_T = √(4.500 / g) e sigma_S = √(16.250 / g). La sottrazione del valore medio non elimina queste fluttuazioni.')+note(srcCalibration),
+},
+{
+ title:'Il bias misura il pedestal',chapter:'02 / I frame',lead:'Al buio. Posa minima affidabile.',max:Infinity,actions:['Ripeti la lettura'],
+ html:()=>`<div class="columns"><div>${image('bias-view','Un bias','Contrasto amplificato')}</div><div><div class="equation"><span class="pedestal">P</span> + ε<sub>lettura</sub></div><div class="keywords"><span class="keyword">Otturatore chiuso</span><span class="keyword">Gain / ISO</span><span class="keyword">Offset</span></div><p class="statement">L’impronta di lettura si ripete.<br><span class="pedestal">La grana cambia.</span></p><p class="caption" id="bias-reading"></p></div></div>`,
+ update:s=>{paint('bias-view',biasFrames[s%128],{lo:1625,hi:3375,stretch:false,tint:false});$('bias-reading').textContent=`Lettura ${s+1} · stessa struttura, rumore indipendente`;},
+ notes:note('Il bias frame misura P, il pedestal elettronico e la sua struttura ripetibile, più una realizzazione del rumore di lettura. Il master bias combina molte letture per stimare P con meno incertezza. Il sigma di un singolo bias descrive il rumore di lettura; non coincide con il sigma del master bias, che è ridotto dalla media.')+note('Si acquisisce al buio, con posa minima affidabile e stessi gain/ISO, offset, modalità e geometria dei dati da correggere. Il pulsante cambia la lettura mantenendo il pattern. Il contrasto è amplificato. Impurità e difetti non vanno assegnati tutti a P: corrente di buio e risposta dei pixel sono proprietà distinte.')+note(srcCalibration),
+},
+{
+ title:'Un master nasce da molte misure',chapter:'02 / Dai frame ai master',lead:'Il pattern resta. La grana casuale si riduce.',max:4,actions:['Combina 4 frame','Combina 16 frame','Combina 64 frame','Combina 128 frame'],
+ html:()=>`<div class="columns wide"><div class="image-pair">${image('master-single','Singolo bias','N = 1')}${image('master-mean','Master bias','N = 1')}</div><div><div class="metric" id="master-count"></div><div class="metric-label">esposizioni combinate</div><div class="equation" style="margin-top:25px">σ<sub>master</sub> ≈ <span class="fraction"><span>σ<sub>singolo</sub></span><span>√N</span></span></div><div class="keywords"><span class="keyword">Media</span><span class="keyword">Rejection</span></div><p class="footline" id="master-sigma"></p></div></div><p class="caption">Stesso contrasto nelle due immagini · rumore indipendente · media pixel per pixel.</p>`,
+ update:(s,prev,initial)=>{const ns=[1,4,16,64,128],n=ns[s];const average=n=>{const out=new Float64Array(nPix);for(let j=0;j<n;j++)for(let i=0;i<nPix;i++)out[i]+=biasFrames[j][i]/n;return out;};paint('master-single',biasFrames[0],{lo:1625,hi:3375,stretch:false,tint:false});morphImage('master-mean',average(ns[prev??s]),average(n),{lo:1625,hi:3375,stretch:false,tint:false},!initial);$('master-count').textContent=`N = ${n}`;$('master-mean-detail').textContent=`N = ${n}`;$('master-sigma').innerHTML=`σ: 300 → <span class="sky">${fmt(example.readSigma/Math.sqrt(n),2)} ADU</span>`;},
+ notes:note('Il master è una stima del contributo ripetibile. La media riduce la deviazione standard del rumore indipendente come 1/√N. La formula assume esposizioni con uguale varianza; una mediana o una media con rejection hanno caratteristiche differenti. Il pattern fisso non viene cancellato: è ciò che vogliamo misurare e correggere nei light.')+note('Si usa spesso una media con sigma clipping per escludere valori anomali. Con poche esposizioni la rejection va valutata con cautela. Bias e dark non si registrano sulle stelle e non si normalizzano nel modo usato per i light. Le immagini qui sono medie effettive di 128 bias sintetici disponibili in memoria.')+note(srcMaster),
+},
+{
+ title:'Il master dark contiene pedestal e termico',chapter:'02 / I frame',lead:'Alla stessa posa dei light, li corregge insieme.',max:1,actions:['Approfondimento: isola T'],
+ html:()=>`<div class="columns dark-frame-layout"><div>${image('dark-view','Master dark con pedestal','Pedestal + termico medio')}</div><div class="dark-model">${bar('dark-bar',10000,'Il master dark')}<div class="model-explanation">${legend(false)}<div class="equation dark-cal-equation" id="dark-eq"></div><div class="keywords"><span class="keyword" id="dark-role">Flusso principale</span><span class="keyword">Stessa posa</span></div><p class="footline" id="dark-message"></p></div></div></div>`,
+ update:(s,prev,initial)=>{setBar('dark-bar',0,s?0:3000,4500,false,10000);$('dark-eq').innerHTML=s?'M<sub>D,cal</sub> = M<sub>D</sub> − M<sub>B</sub> ≈ <span class="thermal">T</span>':'M<sub>D</sub> ≈ <span class="pedestal">P</span> + <span class="thermal">T</span>';$('dark-message').innerHTML=s?'Isoliamo T per capirlo.<br><span class="thermal">Nel flusso principale teniamo P + T.</span>':'Un solo master.<br><em>Pedestal e termico insieme.</em>';$('dark-role').textContent=s?'Approfondimento':'Flusso principale';$('dark-view-title').textContent=s?'Dark privato del pedestal':'Master dark con pedestal';$('dark-view-detail').textContent=s?'Contributo termico medio':'Pedestal + termico medio';morphImage('dark-view',prev?thermal:md,s?thermal:md,{lo:0,hi:320,stretch:true,tint:false},!initial);},
+ notes:note('Il flusso principale usa dark alla stessa posa, temperatura e impostazioni dei light, senza scaling: il master conserva il pedestal e sottrae P + T in un solo passaggio. Il clic successivo è un approfondimento per isolare T, non una preparazione richiesta in questo flusso. Sottrarre il bias dal dark resta utile in procedure che richiedono scaling compatibile; non è una pratica universalmente obsoleta. '+srcDirectDark)+note('Nel modello, il master dark grezzo stima P + T. Calibrarlo significa sottrarre il master bias, che stima P, ottenendo MD,cal = MD − MB: la stima del contributo termico medio. Il pulsante rimuove solo la barra blu; l’arancione rimane. Il rumore termico casuale delle esposizioni non è una struttura che si possa estrarre perfettamente o cancellare.')+note('Dark abbinati ai light: stessa posa, temperatura, gain/ISO, offset e modalità. Il modello sintetico usa un contributo termico non uniforme e hot pixel a elevata corrente di buio; non include amp glow. In un dark reale dopo la sottrazione del bias possono restare anche segnali non termici: il residuo non va identificato automaticamente con sola corrente termica.')+note('<a href="https://www.astropy.org/ccd-reduction-and-photometry-guide/v/2.0.1/notebooks/03-01-Dark-current-The-ideal-case.html" target="_blank" rel="noreferrer">Astropy · Corrente di buio e fluttuazioni</a> · <a href="https://www.astropy.org/ccd-reduction-and-photometry-guide/v/2.0.1/notebooks/03-02-Real-dark-current-noise-and-other-artifacts.html" target="_blank" rel="noreferrer">Astropy · Hot pixel e contributi non termici</a>'),
+},
+{
+ title:'Flat: la luce non arriva ovunque uguale',chapter:'02 / I frame',lead:'Una sorgente uniforme rivela la risposta del campo.',max:1,actions:['Illumina il sensore'],
+ html:()=>`<div class="columns wide"><div><div class="comparison-labels"><b id="flat-five-title">Luce uniforme in ingresso</b><span class="flat" id="flat-five-factor">× r</span></div>${columns('flat-five')}<div class="equation-strip" id="flat-five-eq"></div></div><div>${image('flat-map','Risposta del campo','Vignettatura · polvere',true)}<p class="footline"><span class="flat">Moltiplica la luce.</span><br>Non aggiunge una “barra flat”.</p></div></div>`,
+ update:s=>{const r=[.55,.80,1,.70,.45];setColumns('flat-five',s?r:[1,1,1,1,1],{max:1.15,labels:s?r.map(v=>'× '+fmt(v,2)):Array(5).fill('1.000'),gate:!!s,medianText:s?'Mediana · × 0,70':'Mediana · 1.000 ADU'});$('flat-five-title').textContent=s?'Luce effettivamente registrata':'Luce uniforme in ingresso';$('flat-five-eq').innerHTML=s?'Luce registrata = <span class="flat">r</span> × <span class="sky">luce</span>':'Stessa luce. Risposte diverse.';paint('flat-map',response,{lo:.4,hi:1.15,stretch:false,tint:false});},
+ notes:note('Il flat misura la risposta moltiplicativa di ottica e sensore: vignettatura, polvere e sensibilità relativa. Si acquisisce con illuminazione uniforme, stessa ottica, filtro, fuoco e rotazione; nessun canale deve saturare. Un pixel meno efficiente attenua il segnale: questa proprietà appartiene alla risposta, non al pedestal.')+note('Il flat grezzo contiene anche P e il contributo termico alla propria posa. Qui isoliamo la risposta relativa prima della normalizzazione. La calibrazione degli additivi e la normalizzazione si mostrano fra poco.')+note(srcFlat),
+},
+{
+ title:'Dark flat: il buio alla posa del flat',chapter:'02 / I frame',lead:'Flat da 2 s → dark flat da 2 s.',max:1,actions:['Chiudi l’otturatore'],
+ html:()=>`<div class="columns dark-frame-layout"><div>${image('darkflat-view','Flat da 2 s','Stessa camera · stessa posa')}</div><div class="dark-model">${bar('darkflat-bar',37500,'La stessa posa')}<div class="model-explanation">${legend(false)}<div class="equation dark-cal-equation" id="darkflat-eq"></div><p class="statement" id="darkflat-message"></p></div></div></div>`,
+ update:(s,prev,initial)=>{setBar('darkflat-bar',s?0:30000,3000,300,false,37500);$('darkflat-view-title').textContent=s?'Dark flat da 2 s':'Flat da 2 s';$('darkflat-eq').innerHTML=s?'M<sub>DF</sub> = <span class="pedestal">P</span> + <span class="thermal">T<sub>2s</sub></span>':'Flat = <span class="sky">luce</span> + <span class="pedestal">P</span> + <span class="thermal">T<sub>2s</sub></span>';$('darkflat-message').innerHTML=s?'Corregge il flat.<br><span class="pedestal">Il pedestal è già incluso.</span>':'Prima con luce.<br>Poi al buio.';morphImage('darkflat-view',prev?mdf:flatRaw,s?mdf:flatRaw,{lo:0,hi:13000,stretch:false,tint:false},!initial);},
+ notes:note('Il dark flat è un’immagine al buio con la stessa posa, temperatura e impostazioni dei flat. Misura P + T alla posa dei flat: nell’esempio 3.000 ADU di pedestal e 300 ADU di termico medio. Il master dark flat grezzo include quindi la stima del pedestal, che non va sottratta due volte.')+note('Se il termico alla posa dei flat è trascurabile e il bias ne rappresenta bene P, può bastare il master bias. La transizione immagine mantiene una scala comune, perciò il dark flat appare quasi nero. I numeri della barra sono didattici e indipendenti dalla mappa sintetica.')+note(srcFlat),
+},
+{
+ title:'Tre riferimenti pronti per la calibrazione',chapter:'03 / Costruire i master',lead:'I frame misurano i contributi: non li generano.',max:3,actions:['Genera master dark','Genera master dark flat','Genera master flat'],
+ html:()=>`<div class="mini-route"><div class="node"><span class="thermal">Dark</span><span class="tiny">Stessa posa dei light</span></div><span class="arrow">→</span><div class="node pending" id="route-dark">Master dark<span class="tiny">P + T</span></div></div><div class="mini-route"><div class="node"><span class="pedestal">Dark flat</span><span class="tiny">Stessa posa dei flat</span></div><span class="arrow">→</span><div class="node pending" id="route-df">Master dark flat<span class="tiny">P + T alla posa dei flat</span></div></div><div class="mini-route"><div class="node"><span class="flat">Flat</span><span class="tiny">− master dark flat → combina → normalizza</span></div><span class="arrow">→</span><div class="node pending" id="route-flat">Master flat normalizzato<span class="tiny">f: risposta relativa, senza unità</span></div></div>`,
+ update:s=>{['route-dark','route-df','route-flat'].forEach((id,i)=>{$(id).classList.toggle('pending',s<=i);$(id).classList.toggle('active',s>i);});},
+ notes:note('Bias, dark, dark flat e flat sono frame di misura. Combina i dark grezzi per stimare P + T e i dark flat grezzi per stimare P + T alla posa dei flat. Dai flat sottrai il loro master dark flat, poi uniforma il livello se necessario, combina e normalizza la risposta.')+note('Il percorso con dark grezzo rimuove P e T insieme. Il percorso con dark calibrato usa il master bias per P e MD,cal per T separatamente. Se si usa il solo bias per calibrare i flat, T alla loro posa deve essere trascurabile. Separa i gruppi per condizioni compatibili e rispetta la gestione CFA del software.')+note(srcFlat),
+},
+{
+ title:'Prima calibra il flat, poi normalizzalo',chapter:'03 / Costruire i master',lead:'Togli gli additivi. Conserva soltanto i rapporti.',max:2,actions:['Sottrai master dark flat','Normalizza il flat'],
+ html:()=>`<div class="columns wide"><div><div class="comparison-labels"><b id="normal-title">Flat grezzo</b><span id="normal-unit">ADU</span></div>${columns('normal-five')}<div class="legend" style="margin-top:35px"><span class="sky">Illuminazione × risposta</span><span class="pedestal">Pedestal</span><span class="thermal">Termico del flat</span></div></div><div><div class="equation" id="normal-eq"></div><p class="statement" id="normal-message"></p><div class="keywords"><span class="keyword" id="normal-reference">Offset totale: 1.000 ADU</span></div></div></div>`,
+ update:s=>{const values=[6000,8000,10000,8000,6000],normalized=values.map(v=>v/8000);setColumns('normal-five',s===2?normalized:values,{max:s===2?1.5:12000,p:s===0?700:0,t:s===0?300:0,labels:s===2?normalized.map(v=>fmt(v,2)):values.map(v=>fmt(v+(s===0?1000:0)))});$('normal-title').textContent=['Flat grezzo','Flat corretto','Flat normalizzato'][s];$('normal-unit').textContent=s===2?'senza unità':'ADU';$('normal-eq').innerHTML=['F = <span class="sky">luce</span> + <span class="pedestal">P</span> + <span class="thermal">T<sub>flat</sub></span>','C = F − M<sub>DF</sub>','f = C / mediana(C)'][s];$('normal-message').innerHTML=['L’offset altera<br><span class="pedestal">i rapporti tra pixel.</span>','Ora rimane<br><em>la luce registrata.</em>','Ora è una mappa<br><span class="flat">di risposta relativa.</span>'][s];$('normal-reference').textContent=s===2?'Mediana di C: 8.000 ADU':s===1?'Pedestal e termico rimossi':'Offset totale: 1.000 ADU';},
+ notes:note('In questi cinque pixel il pedestal P vale 700 ADU e il termico medio alla posa dei flat 300 ADU, amplificati a scopo didattico. Il master dark flat stima la loro somma: 1.000 ADU. La sottrazione lascia soltanto la luce misurata; dividendo per la mediana di 8.000 ADU otteniamo 0,75; 1; 1,25; 1; 0,75.')+note('Un flat normalizzato può superare 1: è una risposta sopra il livello di riferimento, non un’efficienza fisica sopra il 100%. Calibra i singoli flat, uniformane il livello se necessario, combina e normalizza il master. Non normalizzare un flat prima di aver tolto i suoi contributi additivi.')+note(srcFlat),
+},
+{
+ title:'Un master dark. Una sola sottrazione.',chapter:'04 / L’animazione della calibrazione',lead:'Dark alla stessa posa: pedestal e termico medio si tolgono insieme.',max:1,actions:['Sottrai master dark: P + T'],
+ html:()=>`<div class="pixel-layout"><div class="pixel-board">${bar('subtract-light')}</div><div class="pixel-explanation">${legend()}<div class="equation-strip" id="subtract-number"></div><div class="keywords"><span class="keyword" id="subtract-reference"></span></div><p class="statement" id="subtract-message"></p><div class="equation" id="subtract-eq"></div></div></div>`,
+ update:s=>{setBar('subtract-light',16250,s?0:3000,s?0:4500,true,30000,!!s);$('subtract-message').innerHTML=s?'Via P e T, insieme.<br><em>Il rumore del light resta.</em>':'Due contributi medi.<br><em>Un solo master dark.</em>';$('subtract-number').innerHTML=s?'23.750 − 7.500 = <span class="sky">16.250</span>':'<span class="pedestal">P</span> + <span class="thermal">T</span> = 7.500 ADU';$('subtract-reference').textContent=s?'Nessun master bias separato nel light':'Master dark con pedestal ≈ P + T';$('subtract-eq').innerHTML=s?'L − M<sub>D</sub> = f · S + ε':'L = P + T + f · S + ε';},
+ notes:note('Un solo clic sottrae il master dark con pedestal. I blocchi P = 3.000 ADU e T = 4.500 ADU collassano insieme: il valore medio passa direttamente da 23.750 a 16.250 ADU. I dark devono avere stessa posa, temperatura, gain e offset dei light; qui non applichiamo scaling. Non sottraiamo anche un master bias al light, perché P è già nel master dark.')+note('Le fasce finali sono due gruppi del rumore già presente nel light: sensore = lettura più termico, e fotoni. Il sigma del sensore è la radice della somma delle varianze di lettura e termica: 450 ADU nell’esempio. Non abbiamo eliminato il rumore di lettura. Le fasce fin qui trascurano l’incertezza dei master, che viene distinta nella slide delle formule.')+note(srcDirectDark),
+},
+{
+ title:'Calibrare il light: dividere per il flat',chapter:'04 / L’animazione della calibrazione',lead:'Una risposta del 65% si compensa dividendo per 0,65.',max:1,actions:['Dividi per flat × 0,65'],
+ html:()=>`<div class="pixel-layout"><div class="pixel-board">${bar('divide-light')}</div><div class="pixel-explanation"><div class="gate">f = 0,65<small>Risposta relativa del pixel</small></div><div class="equation-strip" id="divide-number"></div><p class="statement" id="divide-message"></p><div class="equation" id="divide-eq"></div></div></div>`,
+ update:s=>{setBar('divide-light',s?25000:16250,0,0,s?2:true,30000,true);$('divide-number').innerHTML=s?'16.250 / 0,65 = <span class="sky">25.000 ADU</span>':'16.250 ADU: il 65% del segnale';$('divide-message').innerHTML=s?'Si riequilibra la luce.<br><em>Non si azzera il rumore.</em>':'Correggiamo<br><span class="flat">il fattore moltiplicativo.</span>';$('divide-eq').innerHTML=s?'L<sub>cal</sub> = <span class="sky">S</span> + ε / f':'L − M<sub>D</sub> = <span class="sky">f · S</span> + ε';},
+ notes:note('La divisione per f = 0,65 porta la media da 16.250 a 25.000 ADU e scala TUTTI i sigma dello stesso fattore 1/f: lettura 300 → 461,54; termico 335,41 → 516,02; fotoni 637,38 → 980,58 ADU. Le due fasce sul segnale si allargano: sensore (lettura e termico in quadratura), e fotoni. Sottrarre P e T non aveva eliminato le loro fluttuazioni.')+note('Ogni fascia copre ±1σ attorno al valore medio. Sul segnale corretto le due fasce, sensore e fotoni, occupano porzioni dello stesso soffitto sulla medesima scala ADU. La fascia del sensore include sia la lettura sia il termico. Per sorgenti indipendenti si sommano le varianze. Nell’esempio il sigma totale è circa 1.200,35 ADU. Master ideali e gain = 0,04 e−/ADU; un flat reale aggiunge incertezza. Un pixel senza risposta o saturo non si recupera con questa divisione.'),
+},
+{
+ title:'Gli stessi passaggi, su un’immagine',chapter:'04 / L’animazione della calibrazione',lead:'Stesso light. Stesso rumore. Cambia la correzione.',max:2,actions:['Sottrai master dark','Dividi per flat'],
+ html:()=>`<div class="columns triple">${image('photo-raw','Light grezzo','L')}${image('photo-reference','Master dark','P + T')}${image('photo-result','Risultato','L')}</div><div class="equation-strip" id="photo-eq"></div><p class="caption">Immagini sintetiche · stessa visualizzazione per light e risultato · master ideali.</p>`,
+ update:(s,prev,initial)=>{paint('photo-raw',raw);const arrays=[raw,afterDark,calibrated];morphImage('photo-result',arrays[prev??s],arrays[s],{},!initial);if(s>=1){paint('photo-reference',response,{lo:.4,hi:1.15,stretch:false,tint:false});$('photo-reference-title').textContent='Flat normalizzato';$('photo-reference-detail').textContent='f';}else{paint('photo-reference',md,{lo:55,hi:350,stretch:true,tint:false});$('photo-reference-title').textContent='Master dark';$('photo-reference-detail').textContent='P + T';}$('photo-result-title').textContent=['Light grezzo','P + T sottratti','Light calibrato'][s];$('photo-result-detail').textContent=['L','L − Mᴅ','(L − Mᴅ) / f'][s];$('photo-eq').innerHTML=['<span class="pedestal">Pedestal</span> + <span class="thermal">termico medio</span> + <span class="flat">vignettatura e polvere</span>','Via pedestal e termico medio. <span class="flat">Restano vignettatura e polvere.</span>','Campo corretto. <span class="sky">La grana casuale resta.</span>'][s];$('photo-result').setAttribute('aria-label',$('photo-result-title').textContent+'. '+$('photo-eq').textContent);},
+ notes:note('Primo clic: il master dark grezzo sottrae pedestal e contributo termico medio, inclusa la struttura termica non uniforme simulata. Il riferimento centrale passa poi al flat. Secondo clic: la divisione compensa vignettatura e polvere. Le fluttuazioni restano nei dati, anche se non sono separate in tre immagini.')+note('Light e risultato usano lo stesso stretch. Le mappe di riferimento hanno scale separate. Il modello non include amp glow; i master sono ideali. Le transizioni interpolano visivamente risultati realmente calcolati. Nei dati reali considera anche l’incertezza dei master e gli eventuali altri segnali al buio.'),
+},
+{
+ title:'La formula del flusso principale',chapter:'05 / Le formule',lead:'Master dark con pedestal, alla stessa posa dei light. Poi il flat.',max:2,actions:['Confronta la separazione del bias','Torna al flusso principale'],
+ html:()=>`<div class="chiplines"><span id="formula-convention"></span><span id="formula-contents"></span></div><div class="equation big" id="main-formula"></div><div class="big-pair"><article><div class="metric thermal" id="formula-additive">− master dark</div><div class="metric-label">Pedestal + termico medio</div></article><article><div class="metric flat">÷ flat</div><div class="metric-label">Calibrato e normalizzato</div></article></div><p class="formula-note" id="formula-note"></p>`,
+ update:s=>{const comparison=s===1;$('formula-additive').textContent=comparison?'− bias − dark':'− master dark';$('formula-convention').textContent=comparison?'Approfondimento · P e T separati':'Flusso principale · un solo master per P + T';$('formula-contents').innerHTML=comparison?'M<sub>D,cal</sub> = M<sub>D</sub> − M<sub>B</sub>':'M<sub>D</sub> ≈ <span class="pedestal">P</span> + <span class="thermal">T</span>';$('main-formula').innerHTML=`L<sub>cal</sub> = <span class="fraction"><span>L ${comparison?'− <span class="pedestal">M<sub>B</sub></span> − <span class="thermal">M<sub>D,cal</sub></span>':'− <span class="thermal">M<sub>D</sub></span>'}</span><span class="flat">f</span></span>`;$('formula-note').innerHTML=comparison?'Stesso bias e dark non scalato: i termini M<sub>B</sub> si cancellano. Il risultato è identico.':'<strong>Due riferimenti applicati ai light: dark + flat.</strong><br>Nessun master bias separato. Ogni master reale ha la propria incertezza.';},
+ notes:note('Flusso principale: MD conserva P + T e viene usato senza scaling, con posa e condizioni corrispondenti ai light. Lcal = (L − MD)/f. Non chiamarlo master dark calibrato con il bias: quel termine indica qui un dark a cui è già stato sottratto P. Il master flat f è già calibrato e normalizzato, qui usando il master dark flat.')+note('Vantaggio operativo: basta il master dark per gli additivi dei light; non occorre acquisire o applicare un master bias separato in questo flusso con dark flat. Il master dark e il flat reali introducono comunque incertezza. La scelta evita un riferimento separato, ma non cancella il rumore di lettura o termico già presente nei light.')+note('Il confronto è un’identità algebrica: se MD,cal = MD − MB e si riusa lo stesso MB senza scalare il dark, L − MB − (MD − MB) = L − MD. Anche la realizzazione del rumore di MB si cancella. Trattare MB e MD,cal come indipendenti farebbe contare due volte un contributo correlato: non c’è automaticamente meno rumore rispetto a quel percorso equivalente. Se si scala il dark di k, il coefficiente residuo di MB è k − 1: è un caso diverso.')+note('Per master indipendenti dal light, propagando al primo ordine: Var(Lcal) ≈ [Var(L) + Var(MD)] / f² + (L − MD)² Var(f) / f⁴. Var(f) include la preparazione del flat. Le fasce della colonna mostrano invece il rumore originario del light con riferimenti ideali, raggruppato in sensore e fotoni.')+note(srcDirectDark+' · '+srcCalibration),
+},
+{
+ title:'Due fasce: sensore e fotoni',chapter:'05 / Le fluttuazioni',lead:'Lettura e termico si raggruppano. Le loro fluttuazioni rimangono.',max:2,actions:['Sottrai master dark: P + T','Dividi per il flat'],
+ html:()=>`<div class="pixel-layout"><div class="pixel-board">${bar('noise-light',30000,'Rumore del light · riferimenti ideali')}</div><div class="pixel-explanation"><div class="range-key" id="noise-key"></div><p class="statement" id="sigma-stage"></p><div class="equation" id="sigma-scaling"></div><div class="noise-total"><div class="caption">Contributi indipendenti</div><div class="equation" id="sigma-groups"></div><div class="caption" id="sigma-total"></div></div></div></div>`,
+ update:s=>{setBar('noise-light',s===2?25000:16250,s?0:3000,s?0:4500,s===2?2:true,30000,!!s);const total=setCeilings('noise-light-sigma',s===2?25000:16250,s?0:3000,s?0:4500,30000,s===2?.65:1,!!s);$('noise-key').innerHTML=s?'<span class="sensor">Sensore = lettura + termico</span><span class="shot">Fotoni</span>':'<span class="pedestal">Lettura</span><span class="thermal">Termico</span><span class="shot">Fotoni</span>';$('sigma-stage').innerHTML=['Nel light misurato:<br><em>tre sorgenti di rumore.</em>','Due fasce per leggerle:<br><em>sensore e fotoni.</em>','Il flat scala il segnale<br><em>e tutte le fluttuazioni.</em>'][s];$('sigma-scaling').innerHTML=s===2?'Ogni σ → <span class="flat">σ / f</span>':'σ<sub>sens</sub>² = σ<sub>R</sub>² + σ<sub>T</sub>²';$('sigma-groups').innerHTML=s?'σ<sub>tot</sub>² = σ<sub>sens</sub>² + σ<sub>S</sub>²':'σ<sub>tot</sub>² = σ<sub>R</sub>² + σ<sub>T</sub>² + σ<sub>S</sub>²';$('sigma-total').textContent=`σ totale = ${fmt(total,2)} ADU`;},
+ notes:note('Prima della calibrazione distinguiamo lettura, termico e fotoni. Il master dark con pedestal rimuove P + T insieme. Dopo la sottrazione mostriamo due gruppi: sensore, cioè lettura e termico combinati in quadratura, e fotoni. Le due fasce non significano che una sorgente fisica di rumore sia stata eliminata. Per lettura e termico indipendenti, sigma_sens² = sigma_R² + sigma_T²; nell’esempio sigma_sens = 450 ADU prima del flat, circa 692,31 dopo la divisione per 0,65.')+note('Ogni fascia è ±1σ sulla stessa scala ADU, non un conteggio aggiuntivo né un limite massimo garantito. Il sigma totale non cambia raggruppando i termini: circa 780,22 ADU prima del flat e 1.200,35 dopo. Gain = 0,04 e−/ADU, P = 3.000, T = 4.500, fS = 16.250 e sigma_R = 300. Qui i riferimenti sono ideali; il master dark reale porta la propria incertezza, compreso il suo rumore di lettura residuo, e il flat la propria.')+note(srcCalibration+' · '+srcDirectDark),
+},
+{
+ title:'L’ordine delle operazioni',chapter:'06 / Il flusso di lavoro',lead:'Calibrazione sui singoli dati lineari, prima dell’allineamento.',max:4,actions:['Costruisci i master','Calibra ogni light','Allinea i light','Integra i light'],
+ html:()=>`<div class="workflow">${[['Acquisisci','Light e riferimenti compatibili'],['Master','Combina i frame di calibrazione'],['Calibra','− dark, poi ÷ flat'],['Allinea','Registra le stelle'],['Integra','Combina i light calibrati']].map(([title,small],i)=>`<div class="node ${i?'pending':'active'}" id="workflow-${i}"><span class="step-number">0${i+1}</span><b>${title}</b><small>${small}</small></div>`).join('')}</div><p class="statement" id="workflow-message" style="margin-top:30px"></p>`,
+ update:s=>{for(let i=0;i<5;i++){$('workflow-'+i).classList.toggle('pending',i>s);$('workflow-'+i).classList.toggle('active',i===s);}$('workflow-message').innerHTML=['<em>Le condizioni devono corrispondere.</em>','Riferimenti stabili, <em>poco rumorosi.</em>','Dati lineari. <em>Prima dello stretch.</em>','Stessa posizione del cielo <em>in ogni immagine.</em>','Il risultato è il <em>master light.</em>'][s];},
+ notes:note('Per camere a colori normalmente calibra la matrice grezza, poi esegui il debayer e allinea. Il master light è il risultato dell’integrazione dei light calibrati e allineati. I frame di calibrazione misurano i contributi strumentali; non sono le loro cause.')+note('Dark: stessa posa, temperatura, gain/ISO, offset e modalità. Flat: stessa ottica, filtro, fuoco, rotazione e posizione della polvere; dark flat alla stessa posa dei flat. Lavora su dati lineari prima dello stretch. Dithering e rejection gestiscono residui; fuoco, mosso e saturazione richiedono altri interventi.'),
+},
+{
+ title:'Due operazioni. Un obiettivo.',chapter:'Conclusione',lead:'Rendere la misura più fedele al cielo.',max:0,actions:['Ricomincia →'],
+ html:()=>`<div class="summary"><article><div class="sign pedestal">−</div><h2>Sottrai gli additivi</h2><p><span class="pedestal">Pedestal</span> + <span class="thermal">termico medio</span></p></article><article><div class="sign flat">÷</div><h2>Dividi per la risposta</h2><p><span class="flat">Flat calibrato e normalizzato</span></p></article></div><div class="chiplines" style="margin-top:36px"><span>Master dark: P + T insieme</span><span>Master: molte misure</span><span>Rumore casuale: resta</span></div><p class="statement" style="margin-top:16px">Calibrare significa <em>correggere lo strumento.</em></p>`,
+ update:()=>{},
+ notes:note('Terminologia: bias, dark, dark flat, flat e light sono immagini di misura. I contributi sono P, pedestal e impronta di lettura; T, contributo termico medio; f, risposta; S, cielo. Il master dark con pedestal sottrae P + T insieme. La separazione di T resta un approfondimento. Nella colonna calibrata raggruppiamo il rumore in due fasce: sensore (lettura + termico in quadratura) e fotoni. Non si elimina una fluttuazione casuale sottraendone il valore medio.')+note('Riferimenti: '+srcCalibration+'; '+srcMaster+'; '+srcFlat+'; '+srcScience+'. Modello e immagini sintetici, riferimenti ideali. Nei dati reali dopo aver sottratto il pedestal dal dark possono restare contributi non termici; la sensibilità di hot e cold pixel non appartiene tutta al pedestal.'),
+}
+];
+function stage(){return states[current]??0;}
+function syncButtons(){
+ const deck=decks[current],s=stage();$('action').textContent=deck.max===Infinity?deck.actions[0]:(s<deck.max?deck.actions[s]:deck.max===0?deck.actions[0]:'Slide successiva →');
+ $('reset').hidden=deck.max===0;$('reset').disabled=s===0;$('previous').disabled=current===0;$('next').disabled=current===decks.length-1;
+ $('counter').textContent=`${String(current+1).padStart(2,'0')} / ${decks.length}`;$('progress').firstElementChild.style.width=((current+1)/decks.length*100)+'%';
+}
+function go(index){
+ if(index<0||index>=decks.length)return;
+ cancelAnimationFrame(animation);clearTimeout(unlock);busy=false;document.body.classList.remove('is-animating');
+ current=index;const deck=decks[current];
+ $('slide').innerHTML=deck.cover?deck.html():`<p class="eyebrow">${deck.chapter}</p><h1 class="slide-title">${deck.title}</h1><p class="lead">${deck.lead}</p><div class="visual">${deck.html()}</div>`;
+ $('notes-copy').innerHTML=deck.notes;$('slide').setAttribute('aria-label',`Slide ${current+1} di ${decks.length}: ${deck.title}`);
+ deck.update(stage(),stage(),true);syncButtons();
+ if(!reduce)$('slide').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.2,.7,.3,1)'});
+ history.replaceState(null,'','#'+(current+1));$('status').textContent=`Slide ${current+1}. ${deck.title}`;
+ if($('index-dialog').open)$('index-dialog').close();
+ window.scrollTo(0,0);
+}
+function advance(){
+ if(busy)return;const deck=decks[current],s=stage();
+ if(deck.max===0){go(current===decks.length-1?0:current+1);return;}
+ if(s>=deck.max){go(current+1);return;}
+ states[current]=s+1;deck.update(s+1,s,false);syncButtons();$('status').textContent=`${deck.title}. Passaggio ${s+1}.`;
+ if(!reduce)$('slide').querySelectorAll('.statement, .footline, .equation-strip, .dark-cal-equation').forEach(el=>el.animate([{opacity:.25,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:350,easing:'ease-out'}));
+ if(!reduce){busy=true;document.body.classList.add('is-animating');unlock=setTimeout(()=>{busy=false;document.body.classList.remove('is-animating');},1450);}
+}
+function reset(){cancelAnimationFrame(animation);clearTimeout(unlock);busy=false;document.body.classList.remove('is-animating');const old=stage();states[current]=0;decks[current].update(0,old,false);syncButtons();$('status').textContent='Esperimento riportato all’inizio.';}
+function toggleNotes(){notesOpen=!notesOpen;$('notes').hidden=!notesOpen;$('notes-toggle').setAttribute('aria-expanded',String(notesOpen));}
+async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('status').textContent='Schermo intero non disponibile in questo browser.';}}
+$('previous').addEventListener('click',()=>go(current-1));$('next').addEventListener('click',()=>go(current+1));$('action').addEventListener('click',advance);$('reset').addEventListener('click',reset);
+$('notes-toggle').addEventListener('click',toggleNotes);$('fullscreen').addEventListener('click',fullscreen);
+$('index-list').innerHTML=decks.map((deck,i)=>`<button data-slide="${i}"><span>${String(i+1).padStart(2,'0')}</span>${deck.title}</button>`).join('');
+$('index-list').addEventListener('click',e=>{const button=e.target.closest('button');if(button)go(Number(button.dataset.slide));});
+$('index-open').addEventListener('click',()=>{$('index-dialog').showModal();$('index-list').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',i===current?'step':'false'));});
+$('index-close').addEventListener('click',()=>$('index-dialog').close());
+addEventListener('keydown',e=>{
+ if($('index-dialog').open)return;
+ if(e.target.closest('input,select,textarea'))return;
+ if(e.code==='Space'&&e.target.closest('button'))return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(current+1);}
+ else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(current-1);}
+ else if(e.code==='Space'){e.preventDefault();advance();}
+ else if(e.key==='Home'){e.preventDefault();go(0);}
+ else if(e.key==='End'){e.preventDefault();go(decks.length-1);}
+ else if(e.key.toLowerCase()==='n')toggleNotes();
+ else if(e.key.toLowerCase()==='f')fullscreen();
+ else if(e.key==='Escape'&&notesOpen)toggleNotes();
+});
+addEventListener('hashchange',()=>{const i=Number(location.hash.slice(1))-1;if(Number.isInteger(i)&&i>=0&&i<decks.length&&i!==current)go(i);});
+window.CALIBRATION={go,advance,reset,get current(){return current;},get stage(){return stage();},get slides(){return decks.length;},get busy(){return busy;}};
+const initial=Number(location.hash.slice(1))-1;go(Number.isInteger(initial)&&initial>=0&&initial<decks.length?initial:0);
+})();
+</script>
+</body>
+</html>
